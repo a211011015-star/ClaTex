@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ClaTex - Pro Editor</title>
+    <title>ClaTex - Pro Editor (Updated)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Segoe+UI&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -64,6 +64,12 @@
             color: var(--gh-text-muted);
             pointer-events: none;
             display: block;
+        }
+
+        /* LTR override for English output */
+        .ltr-content {
+            direction: ltr;
+            text-align: left;
         }
 
         /* Custom Button Style matching Brand */
@@ -201,7 +207,7 @@
 
     <!-- Brand Header -->
     <header class="h-16 flex items-center px-6 justify-between shrink-0 z-20 shadow-sm relative overflow-hidden" style="background-color: var(--brand-navy);">
-        <!-- Background Pattern (Optional subtle overlay or gradient) -->
+        <!-- Background Pattern -->
         <div class="absolute inset-0 bg-gradient-to-r from-transparent to-[#102e4a] opacity-50 pointer-events-none"></div>
 
         <div class="flex items-center gap-3 select-none relative z-10">
@@ -334,7 +340,7 @@
     </div>
 
     <script>
-        // --- Data Maps (LaTeX support) ---
+        // --- Data Maps (Extended for UV-Vis & Scientific Text) ---
         const greekMap = {
             'alpha': 'α', 'beta': 'β', 'gamma': 'γ', 'delta': 'δ', 'epsilon': 'ε', 'varepsilon': 'ε',
             'zeta': 'ζ', 'eta': 'η', 'theta': 'θ', 'vartheta': 'ϑ', 'iota': 'ι', 'kappa': 'κ',
@@ -362,21 +368,29 @@
             'leftarrow': '←', 'rightarrow': '→', 'to': '→', 'leftrightarrow': '↔',
             'Leftarrow': '⇐', 'Rightarrow': '⇒', 'Leftrightarrow': '⇔',
             'uparrow': '↑', 'downarrow': '↓', 'rightleftharpoons': '⇌',
-            'dots': '…', 'cdots': '⋯'
+            'dots': '…', 'cdots': '⋯',
+            // Added symbols for Spectroscopy/Scientific Context
+            'AA': 'Å', 'angstrom': 'Å', 'deg': '°', 'hbar': 'ħ', 'ell': 'ℓ', 
+            'micro': 'µ', 'microm': 'µm'
         };
 
         const superMap = {
             '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
             '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', 'n': 'ⁿ', 'i': 'ⁱ', 'x': 'ˣ', 'y': 'ʸ', 'z': 'ᶻ',
             'a': 'ᵃ', 'b': 'ᵇ', 'c': 'ᶜ', 'd': 'ᵈ', 'e': 'ᵉ', 'f': 'ᶠ', 'g': 'ᵍ', 'h': 'ʰ', 'j': 'ʲ', 'k': 'ᵏ',
-            'l': 'ˡ', 'm': 'ᵐ', 'o': 'ᵒ', 'p': 'ᵖ', 'r': 'ʳ', 's': 'ˢ', 't': 'ᵗ', 'u': 'ᵘ', 'v': 'ᵛ', 'w': 'ʷ'
+            'l': 'ˡ', 'm': 'ᵐ', 'o': 'ᵒ', 'p': 'ᵖ', 'r': 'ʳ', 's': 'ˢ', 't': 'ᵗ', 'u': 'ᵘ', 'v': 'ᵛ', 'w': 'ʷ',
+            '*': '*' // Handled via fallback usually, but explicit map helps logic
         };
 
         const subMap = {
             '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
             '+': '⁺', '-': '₋', '=': '₌', '(': '₍', ')': '₎',
             'a': 'ₐ', 'e': 'ₑ', 'h': 'ₕ', 'i': 'ᵢ', 'j': 'ⱼ', 'k': 'ₖ', 'l': 'ₗ', 'm': 'ₘ', 'n': 'ₙ',
-            'o': 'ₒ', 'p': 'ₚ', 'r': 'ᵣ', 's': 'ₛ', 't': 'ₜ', 'u': 'ᵤ', 'v': 'ᵥ', 'x': 'ₓ'
+            'o': 'ₒ', 'p': 'ₚ', 'r': 'ᵣ', 's': 'ₛ', 't': 'ₜ', 'u': 'ᵤ', 'v': 'ᵥ', 'x': 'ₓ',
+            // Extended for scientific terms (approximate where unicode is missing)
+            'c': 'c', // No subscript c exists in standard unicode
+            'b': 'b', // No subscript b exists
+            '*': '*'
         };
 
         // --- Core Elements ---
@@ -466,7 +480,6 @@
         }
 
         function updateOutputStats() {
-            // Output stats might differ slightly after LaTeX expansion (e.g. \alpha -> α is fewer chars)
             const stats = calculateStats(outputPreview.innerText);
             outCountChars.textContent = stats.chars;
             outCountCharsNoSpace.textContent = stats.charsNoSpace;
@@ -490,7 +503,7 @@
                 statusBadge.textContent = "Waiting";
                 statusBadge.className = "text-xs px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-gray-600";
                 procIndicator.classList.remove('active');
-                updateOutputStats(); // Reset to 0
+                updateOutputStats(); 
                 return;
             }
 
@@ -533,9 +546,16 @@
                     node.nodeValue = processedText;
                 }
             }
+            
+            // Post-processing for Formatting Tags (after text node replacement)
+            // We do this on innerHTML because we want to inject bold/italic tags
+            let finalHTML = tempDiv.innerHTML;
+            finalHTML = finalHTML.replace(/\\textbf\{([^}]+)\}/g, '<b>$1</b>');
+            finalHTML = finalHTML.replace(/\\textit\{([^}]+)\}/g, '<i>$1</i>');
+            finalHTML = finalHTML.replace(/\\underline\{([^}]+)\}/g, '<u>$1</u>');
 
-            outputPreview.innerHTML = tempDiv.innerHTML;
-            updateOutputStats(); // Recalculate stats for the output
+            outputPreview.innerHTML = finalHTML;
+            updateOutputStats(); 
 
             setTimeout(() => {
                 procIndicator.classList.remove('active');
@@ -544,12 +564,16 @@
 
         function convertLatexToUnicode(latex, isExplicit) {
             let s = latex;
+            
+            // Basic logic handled later in post-processing for HTML tags
             s = s.replace(/\\(text|mathrm|mathbf|mathit)\{([^}]+)\}/g, '$2');
             
+            // Fractions
             while (s.match(/\\frac\s*\{([^}]+)\}\s*\{([^}]+)\}/g)) {
                 s = s.replace(/\\frac\s*\{([^}]+)\}\s*\{([^}]+)\}/g, '($1/$2)');
             }
             
+            // Roots & Accents
             s = s.replace(/\\sqrt\{([^}]+)\}/g, '√($1)');
             s = s.replace(/\\sqrt\[3\]\{([^}]+)\}/g, '∛($1)');
             s = s.replace(/\\bar\s*\{([^}]+)\}/g, '$1\u0304');
@@ -557,21 +581,28 @@
             s = s.replace(/\^\\circ/g, '°');
             s = s.replace(/\\circ/g, '°');
 
+            // Greek Map
             for (const [name, char] of Object.entries(greekMap)) {
                 const regex = new RegExp('\\\\' + name + '(?![a-zA-Z])', 'g');
                 s = s.replace(regex, char);
             }
 
+            // Symbol Map
             for (const [name, char] of Object.entries(mathSymbols)) {
                 const regex = new RegExp('\\\\' + name + '(?![a-zA-Z])', 'g');
                 s = s.replace(regex, char);
             }
 
             if (isExplicit) {
+                // Superscripts
                 s = s.replace(/\^\{([^{}]+)\}/g, (m, group) => mapChars(group, superMap));
-                s = s.replace(/\^([a-zA-Z0-9+\-=()])/g, (m, group) => mapChars(group, superMap));
+                s = s.replace(/\^([a-zA-Z0-9+\-=()*])/g, (m, group) => mapChars(group, superMap));
+                
+                // Subscripts
                 s = s.replace(/_\{([^{}]+)\}/g, (m, group) => mapChars(group, subMap));
-                s = s.replace(/_([a-zA-Z0-9+\-=()])/g, (m, group) => mapChars(group, subMap));
+                s = s.replace(/_([a-zA-Z0-9+\-=()*])/g, (m, group) => mapChars(group, subMap));
+                
+                // Cleanup
                 s = s.replace(/\\[,;!]/g, ''); 
                 s = s.replace(/\\/g, ''); 
             }
